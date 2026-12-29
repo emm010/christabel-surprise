@@ -220,6 +220,14 @@
     if (sequence) {
       const lines = [...sequence.querySelectorAll("p")];
       const actions = sceneRoot.querySelector(".actions");
+      const extraText = [1, 2, 3].includes(index)
+  ? [...sceneRoot.querySelectorAll(":scope > h2, :scope > .scene-copy")]
+  : [];
+
+extraText.forEach((element) => {
+  element.style.opacity = "0";
+  element.style.transition = "opacity .9s ease";
+});
       const finalDetails = index === 10
         ? [...sceneRoot.querySelectorAll(".final-heart, .signature, .scene-copy")]
         : [];
