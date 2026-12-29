@@ -13,7 +13,7 @@
     "assets/images/1001435960.jpg",
     "assets/images/1001435981.jpg"
   ];
-  const voiceFile = "assets/audio/emmanuel-voice.mp3";
+  const voiceFile = "assets/audio/emmanuel-voice.m4a";
   const videoFile = "assets/video/emmanuel-christabel.mp4";
   const mediaAssets = {
     voice: false,
