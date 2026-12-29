@@ -14,7 +14,12 @@
     "assets/images/1001435981.jpg"
   ];
   const voiceFile = "assets/audio/emmanuel-voice.m4a";
-  const videoFile = "assets/video/emmanuel-christabel.mp4";
+  const videoFiles = [
+  "assets/video/emmanuel-christabel.mp4",
+  "assets/video/20251013_180447.mp4",
+  "assets/video/2026-05-08-153050143.mp4",
+  "assets/video/Snapchat-458497494.mp4"
+];
   const mediaAssets = {
   voice: true,
   video: true,
@@ -447,6 +452,53 @@
   }
 
   function setupVideo() {
+  videoPlayer = document.querySelector("#memory-video");
+  videoPlayer.volume = muted ? 0 : masterVolume;
+
+  const placeholder = document.querySelector("#video-placeholder");
+  const caption = document.querySelector("#video-caption");
+  let currentVideoIndex = 0;
+
+  function playCurrentVideo() {
+    const videoPath = videoFiles[currentVideoIndex];
+
+    videoPlayer.hidden = false;
+    placeholder.hidden = true;
+    caption.textContent = `Video ${currentVideoIndex + 1} of ${videoFiles.length}`;
+
+    videoPlayer.src = videoPath;
+    videoPlayer.load();
+
+    videoPlayer.play().catch(() => {
+      caption.textContent = "Press play to continue watching.";
+    });
+  }
+
+  videoPlayer.addEventListener("error", () => {
+    videoPlayer.hidden = true;
+    placeholder.hidden = false;
+    caption.textContent =
+      `Could not load ${videoFiles[currentVideoIndex]}. Please check the filename.`;
+  });
+
+  videoPlayer.addEventListener("ended", () => {
+    currentVideoIndex++;
+
+    if (currentVideoIndex < videoFiles.length) {
+      playCurrentVideo();
+    } else {
+      caption.textContent =
+        "Every beautiful moment means something to me. And I hope we have countless more.";
+    }
+  });
+
+  if (mediaAssets.video) {
+    playCurrentVideo();
+  } else {
+    videoPlayer.hidden = true;
+    placeholder.hidden = false;
+  }
+  }
     videoPlayer = document.querySelector("#memory-video");
     videoPlayer.volume = muted ? 0 : masterVolume;
     const placeholder = document.querySelector("#video-placeholder");
