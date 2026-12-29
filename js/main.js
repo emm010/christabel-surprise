@@ -452,73 +452,30 @@
   }
   function setupVideo() {
   videoPlayer = document.querySelector("#memory-video");
-  videoPlayer.volume = muted ? 0 : masterVolume;
 
   const placeholder = document.querySelector("#video-placeholder");
   const caption = document.querySelector("#video-caption");
+
   let currentVideoIndex = 0;
 
-  function playCurrentVideo() {
-    videoPlayer.hidden = false;
-    placeholder.hidden = true;
-    caption.textContent = `Video ${currentVideoIndex + 1} of ${videoFiles.length}`;
-    videoPlayer.src = videoFiles[currentVideoIndex];
-    videoPlayer.load();
-
-    videoPlayer.play().catch(() => {
-      caption.textContent = "Press play to continue watching.";
-    });
-  }
-
-  videoPlayer.addEventListener("ended", () => {
-    currentVideoIndex++;
-
-    if (currentVideoIndex < videoFiles.length) {
-      playCurrentVideo();
-    } else {
-      caption.textContent = "Every beautiful moment means something to me. And I hope we have countless more.";
-    }
-  });
-
-  videoPlayer.addEventListener("error", () => {
-    caption.textContent = "A video could not be loaded. Please check its filename.";
-  });
-
-  if (mediaAssets.video) {
-    playCurrentVideo();
-  } else {
-    videoPlayer.hidden = true;
-    placeholder.hidden = false;
-  }
-  }
-  videoPlayer = document.querySelector("#memory-video");
   videoPlayer.volume = muted ? 0 : masterVolume;
-
-  const placeholder = document.querySelector("#video-placeholder");
-  const caption = document.querySelector("#video-caption");
-  let currentVideoIndex = 0;
 
   function playCurrentVideo() {
     const videoPath = videoFiles[currentVideoIndex];
 
     videoPlayer.hidden = false;
     placeholder.hidden = true;
-    caption.textContent = `Video ${currentVideoIndex + 1} of ${videoFiles.length}`;
+
+    caption.textContent =
+      `Video ${currentVideoIndex + 1} of ${videoFiles.length}`;
 
     videoPlayer.src = videoPath;
     videoPlayer.load();
 
     videoPlayer.play().catch(() => {
-      caption.textContent = "Press play to continue watching.";
+      caption.textContent = "Press play to watch this memory.";
     });
   }
-
-  videoPlayer.addEventListener("error", () => {
-    videoPlayer.hidden = true;
-    placeholder.hidden = false;
-    caption.textContent =
-      `Could not load ${videoFiles[currentVideoIndex]}. Please check the filename.`;
-  });
 
   videoPlayer.addEventListener("ended", () => {
     currentVideoIndex++;
@@ -531,33 +488,20 @@
     }
   });
 
-  if (mediaAssets.video) {
+  videoPlayer.addEventListener("error", () => {
+    videoPlayer.hidden = true;
+    placeholder.hidden = false;
+
+    caption.textContent =
+      `Could not load ${videoFiles[currentVideoIndex]}. Please check the filename.`;
+  });
+
+  if (mediaAssets.video && videoFiles.length > 0) {
     playCurrentVideo();
   } else {
     videoPlayer.hidden = true;
     placeholder.hidden = false;
   }
-  }
-    videoPlayer = document.querySelector("#memory-video");
-    videoPlayer.volume = muted ? 0 : masterVolume;
-    const placeholder = document.querySelector("#video-placeholder");
-    const caption = document.querySelector("#video-caption");
-    videoPlayer.addEventListener("error", () => {
-      videoPlayer.hidden = true;
-      placeholder.hidden = false;
-      caption.textContent = `The video space is ready for Emmanuel's original footage at ${videoFiles[0]}.`;
-    }, { once: true });
-    if (mediaAssets.video) {
-      videoPlayer.src = videoFile;
-      videoPlayer.load();
-    } else {
-      videoPlayer.hidden = true;
-      placeholder.hidden = false;
-      caption.textContent = `The video space is ready for Emmanuel's original footage at ${videoFiles[0]}.`;
-    }
-    videoPlayer.addEventListener("ended", () => {
-      caption.textContent = "Every beautiful moment means something to me. And I hope we have countless more.";
-    });
   }
 
   function setupPhoto() {
