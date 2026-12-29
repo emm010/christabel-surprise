@@ -20,7 +20,6 @@
   video: true,
   photos: [true, true, true]
 };
-  };
   const sceneNames = [
     "A little surprise", "Before we begin", "A moment more", "From Emmanuel",
     "His voice", "A memory", "Our moments", "A little rewind",
