@@ -177,7 +177,7 @@
       case 6:
         return `${backButton()}<p class="eyebrow">One of our moments</p><h2>Take your time.</h2>
           <div class="memory-frame video-frame" id="video-frame"><video id="memory-video" controls playsinline preload="metadata" aria-label="A video memory from Emmanuel and Christabel"></video>
-          <div class="memory-placeholder" id="video-placeholder" hidden><div><strong>Video not added yet</strong>Add Emmanuel's original video at <code>${videoFile}</code>.</div></div></div>
+          <div class="memory-placeholder" id="video-placeholder" hidden><div><strong>Video not added yet</strong>Add Emmanuel's original video at <code>${videoFiles[0]}</code>.</div></div></div>
           <p class="memory-caption" id="video-caption">A memory, just as it happened.</p>
           <div class="actions">${button("See our memories <span aria-hidden='true'>♥</span>", "gallery-intro")}</div>`;
       case 7:
@@ -506,7 +506,7 @@
     videoPlayer.addEventListener("error", () => {
       videoPlayer.hidden = true;
       placeholder.hidden = false;
-      caption.textContent = `The video space is ready for Emmanuel's original footage at ${videoFile}.`;
+      caption.textContent = `The video space is ready for Emmanuel's original footage at ${videoFiles[0]}.`;
     }, { once: true });
     if (mediaAssets.video) {
       videoPlayer.src = videoFile;
@@ -514,7 +514,7 @@
     } else {
       videoPlayer.hidden = true;
       placeholder.hidden = false;
-      caption.textContent = `The video space is ready for Emmanuel's original footage at ${videoFile}.`;
+      caption.textContent = `The video space is ready for Emmanuel's original footage at ${videoFiles[0]}.`;
     }
     videoPlayer.addEventListener("ended", () => {
       caption.textContent = "Every beautiful moment means something to me. And I hope we have countless more.";
