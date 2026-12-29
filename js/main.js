@@ -255,7 +255,7 @@
               finalDetails.forEach((element) => { element.style.opacity = "1"; });
             }, 550);
           }
-        }, 1500 * (lineIndex + 1));
+        }, 2000 * (lineIndex + 1));
       });
     }
     sceneRoot.querySelectorAll("[data-action]").forEach((el) => {
