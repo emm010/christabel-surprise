@@ -16,9 +16,10 @@
   const voiceFile = "assets/audio/emmanuel-voice.m4a";
   const videoFile = "assets/video/emmanuel-christabel.mp4";
   const mediaAssets = {
-    voice: false,
-    video: false,
-    photos: [false, false, false]
+  voice: true,
+  video: true,
+  photos: [true, true, true]
+};
   };
   const sceneNames = [
     "A little surprise", "Before we begin", "A moment more", "From Emmanuel",
