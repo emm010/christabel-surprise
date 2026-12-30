@@ -261,6 +261,7 @@ extraText.forEach((element) => {
               actions.style.pointerEvents = "";
               actions.querySelectorAll("button").forEach((buttonEl) => { buttonEl.disabled = false; });
               finalDetails.forEach((element) => { element.style.opacity = "1"; });
+              extraText.forEach((element) => { element.style.opacity = "1"; });
             }, 550);
           }
         }, 2000 * (lineIndex + 1));
