@@ -562,7 +562,7 @@ extraText.forEach((element) => {
       playCurrentVideo();
     } else {
       currentVideoIndex = videoFiles.length - 1;
-      clearInterval(freezeCheck);
+      clearInterval(videoTimer);
       videoTimer = null;
       caption.textContent =
         "Every beautiful moment means something to me. And I hope we have countless more.";
@@ -585,9 +585,9 @@ extraText.forEach((element) => {
 
   // FIX: if a video freezes while playing, skip the bad spot, then go to the next video.
   videoTimer = window.setInterval(() => {
-    const freezeCheck = videoTimer;
     if (!player.isConnected) {
-      clearInterval(freezeCheck);
+      clearInterval(videoTimer);
+      videoTimer = null;
       return;
     }
     if (player.paused || player.ended || player.seeking) return;
