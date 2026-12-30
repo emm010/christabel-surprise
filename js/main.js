@@ -74,6 +74,8 @@
   let musicNodes = [];
   let musicGain;
   let musicTimer;
+  let sceneTimers = [];
+  let videoTimer;
   let masterVolume = Number(volumeControl.value);
   let muted = false;
   let voicePlaying = false;
@@ -102,10 +104,27 @@
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
   }
 
+  function clearSceneTimers() {
+    sceneTimers.forEach((timer) => clearTimeout(timer));
+    sceneTimers = [];
+  }
+
+  function scheduleSceneTimer(callback, delay) {
+    const timer = window.setTimeout(callback, delay);
+    sceneTimers.push(timer);
+    return timer;
+  }
+
   function leaveCurrentScene() {
+    clearSceneTimers();
+    if (videoTimer) {
+      clearInterval(videoTimer);
+      videoTimer = null;
+    }
     if (letterState) {
       letterState.cancelled = true;
       if (letterState.timer) clearTimeout(letterState.timer);
+      if (letterState.fallbackTimer) clearTimeout(letterState.fallbackTimer);
       letterState = null;
     }
     if (sceneIndex === 6 && videoPlayer && !videoPlayer.paused) videoPlayer.pause();
@@ -249,13 +268,13 @@ extraText.forEach((element) => {
         line.style.setProperty("transition", "opacity .9s ease", "important");
       });
       lines.forEach((line, lineIndex) => {
-        window.setTimeout(() => {
+        scheduleSceneTimer(() => {
           if (!sceneRoot.contains(line)) return;
           line.classList.remove("sequence__pending");
           line.classList.add("sequence__revealed");
           line.style.setProperty("opacity", "1", "important");
           if (lineIndex === lines.length - 1 && actions) {
-            window.setTimeout(() => {
+            scheduleSceneTimer(() => {
               if (!sceneRoot.contains(actions)) return;
               actions.style.opacity = "1";
               actions.style.pointerEvents = "";
@@ -357,34 +376,65 @@ extraText.forEach((element) => {
     if (!ctx) return;
     stopMusicNodes();
     const chordSets = mood === "opening"
-      ? [[146.83, 174.61, 220], [130.81, 164.81, 196]]
+      ? [[146.83, 174.61, 220], [130.81, 164.81, 196], [146.83, 185, 220], [130.81, 164.81, 196]]
       : mood === "anticipation"
-        ? [[130.81, 155.56, 196], [146.83, 174.61, 220]]
+        ? [[130.81, 155.56, 196], [146.83, 174.61, 220], [164.81, 196, 246.94], [146.83, 174.61, 220]]
         : [[130.81, 164.81, 196], [110, 146.83, 174.61], [123.47, 155.56, 185], [98, 130.81, 164.81]];
     let chord = 0;
     const playChord = () => {
       if (!audioContext || !musicGain) return;
       musicNodes.forEach((node) => {
-        try { node.stop(ctx.currentTime + .8); } catch (_) { /* Already stopping. */ }
+        try { node.stop(ctx.currentTime + .9); } catch (_) { /* Already stopping. */ }
       });
       musicNodes = [];
       const fadeAt = ctx.currentTime;
       musicGain.gain.cancelScheduledValues(fadeAt);
       musicGain.gain.setTargetAtTime(muted || voicePlaying ? 0 : masterVolume * .11, fadeAt, .8);
-      chordSets[chord % chordSets.length].forEach((frequency, index) => {
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(1800, fadeAt);
+      filter.Q.value = .35;
+      filter.connect(musicGain);
+
+      const chordSet = chordSets[chord % chordSets.length];
+      chordSet.forEach((frequency, index) => {
         const oscillator = ctx.createOscillator();
         const level = ctx.createGain();
         oscillator.type = index === 0 ? "sine" : "triangle";
-        oscillator.frequency.value = frequency;
-        level.gain.value = index === 0 ? .55 : .22;
-        oscillator.connect(level).connect(musicGain);
-        oscillator.start();
+        oscillator.frequency.setValueAtTime(frequency, fadeAt);
+        oscillator.detune.setValueAtTime(index === 1 ? -4 : index === 2 ? 4 : 0, fadeAt);
+        level.gain.setValueAtTime(.0001, fadeAt);
+        level.gain.exponentialRampToValueAtTime(index === 0 ? .24 : .09, fadeAt + 1.2);
+        level.gain.exponentialRampToValueAtTime(.0001, fadeAt + 5.2);
+        oscillator.connect(level).connect(filter);
+        oscillator.start(fadeAt);
+        oscillator.stop(fadeAt + 5.4);
+        musicNodes.push(oscillator);
+      });
+
+      const melody = [0, 2, 1, 4, 3, 2, 5, 4];
+      const melodyScale = chordSet.map((frequency) => frequency * 2);
+      const melodyIndex = chord % melody.length;
+      [0, 1, 2].forEach((step) => {
+        const frequency = melodyScale[melody[(melodyIndex + step * 2) % melody.length] % melodyScale.length] || melodyScale[0];
+        const noteAt = fadeAt + .8 + step * 1.35;
+        const oscillator = ctx.createOscillator();
+        const level = ctx.createGain();
+        oscillator.type = "sine";
+        oscillator.frequency.setValueAtTime(frequency, noteAt);
+        level.gain.setValueAtTime(.0001, noteAt);
+        level.gain.exponentialRampToValueAtTime(.105, noteAt + .12);
+        level.gain.exponentialRampToValueAtTime(.0001, noteAt + 1.18);
+        oscillator.connect(level).connect(filter);
+        oscillator.start(noteAt);
+        oscillator.stop(noteAt + 1.25);
         musicNodes.push(oscillator);
       });
       chord++;
     };
     playChord();
-    musicTimer = setInterval(playChord, 6500);
+    musicTimer = setInterval(playChord, 5200);
   }
 
   function fadeMusic(value) {
@@ -400,6 +450,8 @@ extraText.forEach((element) => {
 
   function setupVoice() {
     personalAudio = document.querySelector("#personal-audio");
+    if (!personalAudio || personalAudio.dataset.voiceSetup === "true") return;
+    personalAudio.dataset.voiceSetup = "true";
     const status = document.querySelector("#voice-status");
     const play = sceneRoot.querySelector('[data-action="play-voice"]');
     const replay = sceneRoot.querySelector('[data-action="replay-voice"]');
@@ -432,13 +484,16 @@ extraText.forEach((element) => {
       replay.disabled = false;
     });
     personalAudio.addEventListener("pause", () => {
+      voicePlaying = false;
       document.querySelector("#waveform").classList.remove("is-playing");
+      fadeMusicBack();
     });
     personalAudio.addEventListener("ended", () => {
       voicePlaying = false;
       document.querySelector("#waveform").classList.remove("is-playing");
       status.textContent = "That was from my heart to yours.";
-      window.setTimeout(() => {
+      fadeMusicBack();
+      scheduleSceneTimer(() => {
         if (sceneIndex === 4) {
           fadeMusicBack();
           status.textContent = "That was from my heart to yours. Continue whenever you're ready.";
@@ -507,7 +562,8 @@ extraText.forEach((element) => {
       playCurrentVideo();
     } else {
       currentVideoIndex = videoFiles.length - 1;
-      clearInterval(freezeCheck);
+      clearInterval(videoTimer);
+      videoTimer = null;
       caption.textContent =
         "Every beautiful moment means something to me. And I hope we have countless more.";
     }
@@ -528,9 +584,10 @@ extraText.forEach((element) => {
   });
 
   // FIX: if a video freezes while playing, skip the bad spot, then go to the next video.
-  const freezeCheck = window.setInterval(() => {
+  videoTimer = window.setInterval(() => {
     if (!player.isConnected) {
-      clearInterval(freezeCheck);
+      clearInterval(videoTimer);
+      videoTimer = null;
       return;
     }
     if (player.paused || player.ended || player.seeking) return;
