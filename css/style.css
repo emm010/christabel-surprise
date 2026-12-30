@@ -162,6 +162,84 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   color: var(--rose-bright);
   font: 400 clamp(2.5rem, 8vw, 5rem)/1.1 var(--script);
 }
+.question-prompt { max-width: 720px; }
+.answer-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  width: min(100%, 720px);
+  margin-top: 30px;
+}
+.answer-button { min-height: 64px; line-height: 1.5; }
+.answer-reaction { max-width: 680px; color: var(--rose-bright) !important; }
+.congratulations {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 760px);
+  padding: clamp(22px, 5vw, 52px);
+  border: 1px solid rgba(215,178,124,.35);
+  background: linear-gradient(145deg, rgba(55,16,31,.91), rgba(25,10,16,.91));
+  box-shadow: 0 25px 90px rgba(0,0,0,.4), inset 0 0 35px rgba(215,178,124,.06);
+}
+.congratulations h1 {
+  margin: 0;
+  color: var(--rose-bright);
+  font: 400 clamp(1.9rem, 6vw, 3.8rem)/1.2 var(--serif);
+  text-wrap: balance;
+}
+.congratulations p {
+  margin: 18px 0 0;
+  color: var(--champagne);
+  font: 400 clamp(1.05rem, 2.8vw, 1.35rem)/1.65 var(--serif);
+}
+.scene--celebration { position: relative; z-index: 1; }
+.celebration { position: fixed; z-index: 0; inset: 0; overflow: hidden; pointer-events: none; }
+.scene--celebration > :not(.celebration) { position: relative; z-index: 1; }
+.confetti {
+  position: absolute;
+  top: -14px;
+  width: 7px;
+  height: 13px;
+  border-radius: 2px;
+  background: var(--rose-bright);
+  animation: confetti-fall 6s linear 1 forwards;
+}
+.confetti:nth-child(3n) { background: var(--gold); }
+.confetti:nth-child(3n + 1) { background: #e85d75; }
+.confetti:nth-child(4n) { width: 5px; height: 10px; }
+.celebration-heart {
+  position: absolute;
+  bottom: -12vh;
+  color: rgba(240,196,198,.78);
+  font-size: clamp(18px, 3vw, 32px);
+  text-shadow: 0 0 18px rgba(240,196,198,.45);
+  animation: heart-float 8s ease-in 1 forwards;
+}
+.celebration-sparkle {
+  position: absolute;
+  color: var(--gold);
+  font-size: clamp(14px, 2vw, 22px);
+  text-shadow: 0 0 16px rgba(215,178,124,.8);
+  animation: sparkle 2.4s ease-in-out 3 alternate;
+}
+.final-photo-frame {
+  display: grid;
+  width: min(100%, 610px);
+  max-height: 62svh;
+  margin: 8px auto 0;
+  padding: 8px;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid rgba(215,178,124,.5);
+  background: linear-gradient(145deg, rgba(83,27,44,.6), rgba(19,9,14,.88));
+  box-shadow: 0 25px 90px rgba(0,0,0,.4), inset 0 0 30px rgba(215,178,124,.05);
+}
+.final-photo-frame img {
+  display: block;
+  width: 100%;
+  max-height: calc(62svh - 16px);
+  object-fit: contain;
+}
 .scene-copy {
   max-width: 590px;
   margin: 19px auto 0;
@@ -358,6 +436,17 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 @keyframes wave { to { height: 39px; opacity: 1; } }
 @keyframes memory-reveal { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.045); } }
 @keyframes heart-glow { 50% { transform: scale(1.14); text-shadow: 0 0 36px rgba(240,196,198,.8); } }
+@keyframes confetti-fall {
+  0% { opacity: 0; transform: translate3d(0, -8vh, 0) rotate(0); }
+  12%, 78% { opacity: 1; }
+  100% { opacity: 0; transform: translate3d(var(--drift), 115vh, 0) rotate(720deg); }
+}
+@keyframes heart-float {
+  0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(-12deg) scale(.8); }
+  15%, 75% { opacity: .8; }
+  100% { opacity: 0; transform: translate3d(25px, -120vh, 0) rotate(18deg) scale(1.2); }
+}
+@keyframes sparkle { from { opacity: .25; transform: scale(.65) rotate(0); } to { opacity: 1; transform: scale(1.2) rotate(35deg); } }
 
 @media (max-width: 600px) {
   .topbar { width: calc(100% - 30px); min-height: 60px; }
@@ -369,6 +458,12 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   .sequence { gap: 12px; }
   .actions { margin-top: 29px; }
   .button { width: min(100%, 310px); padding: 0 17px; }
+  .answer-list { grid-template-columns: 1fr; gap: 9px; margin-top: 24px; }
+  .answer-button { min-height: 54px; }
+  .congratulations { padding: 24px 18px; }
+  .congratulations p { margin-top: 13px; }
+  .final-photo-frame { max-height: 56svh; }
+  .final-photo-frame img { max-height: calc(56svh - 16px); }
   .footer { width: calc(100% - 30px); min-height: 52px; }
   .footer p { font-size: 8px; }
   .letter-panel { max-height: 50svh; padding-inline: 5px; }

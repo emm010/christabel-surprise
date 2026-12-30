@@ -13,6 +13,7 @@
     "assets/images/1001435960.jpg",
     "assets/images/1001435981.jpg"
   ];
+  const finalImage = "assets/images/20251020_163923.jpg";
   const voiceFile = "assets/audio/emmanuel-voice.m4a";
   const videoFiles = [
   "assets/video/emmanuel-christabel.mp4",
@@ -26,9 +27,16 @@
   photos: [true, true, true]
 };
   const sceneNames = [
-    "A little surprise", "Before we begin", "A moment more", "From Emmanuel",
-    "His voice", "A memory", "Our moments", "A little rewind",
-    "The photographs", "From my heart", "One last thing"
+    "A little surprise", "Before we continue", "A moment more", "One question",
+    "Congratulations", "A moment to keep", "A note before the memories", "His voice",
+    "A little film of us", "One of our moments", "A collection of little moments",
+    "Our memories", "A letter, from my heart", "One last thing"
+  ];
+  const answerReactions = [
+    "I knew you'd say yes, Christabel. My forever person—and my favourite source of wahala. 😂❤️",
+    "The fine print is simple: unlimited love, plenty of laughter, and Emmanuel's wahala for life. 😭😂",
+    "Caught me! But the only catch is that I'm keeping you close and loving you forever. 😂❤️",
+    "Then the case is closed, Christabel. I'm keeping the girl who's already stolen my heart. 🥰❤️"
   ];
   const letterParagraphs = [
     "My beautiful Christabel,",
@@ -70,6 +78,7 @@
 
   let sceneIndex = 0;
   let memoryIndex = 0;
+  let selectedAnswer = null;
   let audioContext;
   let musicNodes = [];
   let musicGain;
@@ -127,13 +136,13 @@
       if (letterState.fallbackTimer) clearTimeout(letterState.fallbackTimer);
       letterState = null;
     }
-    if (sceneIndex === 6 && videoPlayer && !videoPlayer.paused) videoPlayer.pause();
+    if (sceneIndex === 9 && videoPlayer && !videoPlayer.paused) videoPlayer.pause();
     stopSpeech();
   }
 
   function goTo(index, { sound = true, direction = 1 } = {}) {
     if (index < 0 || index >= sceneNames.length) return;
-    if (sceneIndex === 4 && personalAudio && !personalAudio.paused) {
+    if (sceneIndex === 7 && personalAudio && !personalAudio.paused) {
       personalAudio.pause();
       voicePlaying = false;
       fadeMusicBack();
@@ -144,7 +153,8 @@
     setProgress(index);
     sceneRoot.className = "scene";
     sceneRoot.innerHTML = renderScene(index);
-    sceneRoot.classList.toggle("scene--wide", [4, 6, 8, 9].includes(index));
+    sceneRoot.classList.toggle("scene--celebration", index === 4);
+    sceneRoot.classList.toggle("scene--wide", [7, 9, 11, 12].includes(index));
     bindScene(index);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -174,12 +184,41 @@
           <h2 style="margin-top:27px">Would you like to open it?</h2>
           <div class="actions">${button("Open my surprise <span aria-hidden='true'>♥</span>", "open")}</div>`;
       case 3:
+        return selectedAnswer === null
+          ? `${backButton()}<p class="eyebrow">One playful question</p>
+            <h2 class="question-prompt">Christabel, are you really ready for what comes next? Because I hope you know that Emmanuel isn't planning to let you go anytime soon! 😂❤️</h2>
+            <div class="answer-list" aria-label="Choose your answer">
+              ${button("Of course! I'm ready for forever with Emmanuel. ❤️", "answer-0", "button answer-button")}
+              ${button("Wait ooo, what exactly am I signing up for? 😭", "answer-1", "button answer-button")}
+              ${button("I knew there was a catch! 😂", "answer-2", "button answer-button")}
+              ${button("Too late, I've already fallen for him. 🥰", "answer-3", "button answer-button")}
+            </div>`
+          : `${backButton()}<p class="eyebrow">I had a feeling, Christabel...</p>
+            <h2 class="answer-reaction">${answerReactions[selectedAnswer]}</h2>
+            <div class="actions">${button("Continue <span aria-hidden='true'>♥</span>", "continue-to-congrats")}</div>`;
+      case 4:
+        return `<div class="celebration" aria-hidden="true">
+            ${Array.from({ length: 28 }, (_, i) => `<span class="confetti" style="left:${(i * 37) % 100}%;animation-delay:-${((i * 43) % 500) / 100}s;--drift:${((i * 29) % 120) - 60}px"></span>`).join("")}
+            ${Array.from({ length: 8 }, (_, i) => `<span class="celebration-heart" style="left:${(i * 43 + 8) % 100}%;animation-delay:-${((i * 7) % 40) / 10}s">♥</span>`).join("")}
+            ${Array.from({ length: 8 }, (_, i) => `<span class="celebration-sparkle" style="left:${(i * 31 + 16) % 100}%;top:${(i * 23 + 9) % 85}%;animation-delay:-${((i * 9) % 40) / 10}s">✦</span>`).join("")}
+          </div>
+          <div class="congratulations">
+            <h1>CONGRATULATIONS, CHRISTABEL! 🎉❤️</h1>
+            <p>You've officially been stuck with Emmanuel forever! 😂</p>
+            <p>No refunds. No exchanges. You're keeping me!</p>
+            <p>Here's to genuine love, endless laughter and a lifetime of Emmanuel's wahala. ❤️</p>
+          </div>`;
+      case 5:
+        return `${backButton()}<p class="eyebrow">A moment to keep</p>
+          <figure class="final-photo-frame"><img src="${finalImage}" alt="A favourite photograph of Christabel and Emmanuel together"></figure>
+          <div class="actions">${button("Continue <span aria-hidden='true'>♥</span>", "show-note")}</div>`;
+      case 6:
         return `${backButton()}<p class="eyebrow">A note before the memories</p>
           <div class="sequence"><p>Christabel...</p><p class="sequence__soft">There are some things I want you to know.</p>
           <p>And there are some words I want you to hear in my own voice.</p></div>
           <p class="scene-copy">Whenever you're ready, we'll begin with a voice note from Emmanuel.</p>
-          <div class="actions">${button("I'm ready to listen <span aria-hidden='true'>♥</span>", "voice-intro")}</div>`;
-      case 4:
+          <div class="actions">${button("I'm ready to listen ❤️", "voice-intro")}</div>`;
+      case 7:
         return `${backButton()}<p class="eyebrow">A voice, from his heart to yours</p>
           <h2>Press play when you're ready.</h2><div class="audio-card">
           <div class="waveform" id="waveform" aria-hidden="true">${Array.from({ length: 31 }, (_, i) => `<span style="--i:${i}"></span>`).join("")}</div>
@@ -189,22 +228,22 @@
           <input class="media-progress" id="voice-progress" type="range" min="0" max="100" value="0" aria-label="Voice note progress" disabled>
           <p class="audio-card__note" id="voice-status" role="status">Emmanuel's original recording will play here when <code>${voiceFile}</code> is added.</p>
           </div><div class="actions">${button("Continue our story <span aria-hidden='true'>♥</span>", "after-voice", "button button--quiet")}</div>`;
-      case 5:
+      case 8:
         return `${backButton()}<p class="eyebrow">A little film of us</p><div class="sequence">
           <p>Some moments are too beautiful to forget...</p><p class="sequence__soft">And some memories deserve to be watched again.</p></div>
           <div class="actions">${button("Watch our memory <span aria-hidden='true'>♥</span>", "video")}</div>`;
-      case 6:
+      case 9:
         return `${backButton()}<p class="eyebrow">One of our moments</p><h2>Take your time.</h2>
           <div class="memory-frame video-frame" id="video-frame"><video id="memory-video" controls playsinline preload="metadata" aria-label="A video memory from Emmanuel and Christabel"></video>
           <div class="memory-placeholder" id="video-placeholder" hidden><div><strong>Video not added yet</strong>Add Emmanuel's original video at <code>${videoFiles[0]}</code>.</div></div></div>
           <p class="memory-caption" id="video-caption">A memory, just as it happened.</p>
           <div class="actions">${button("See our memories <span aria-hidden='true'>♥</span>", "gallery-intro")}</div>`;
-      case 7:
+      case 10:
         return `${backButton()}<p class="eyebrow">A collection of little moments</p><div class="sequence">
           <p>Every picture tells a story...</p>
           <p class="sequence__soft">And every memory reminds me how beautiful it is to have you in my life.</p></div>
           <div class="actions">${button("Take a little look <span aria-hidden='true'>♥</span>", "gallery")}</div>`;
-      case 8:
+      case 11:
         return `${backButton()}<p class="eyebrow">Our memories · ${memoryIndex + 1} of ${imageFiles.length}</p>
           <h2 id="memory-heading">A moment to keep.</h2>
           <figure class="memory-frame" id="photo-frame"><img id="memory-photo" alt="A photograph shared by Emmanuel for Christabel">
@@ -212,7 +251,7 @@
           <p class="memory-caption" id="photo-caption">A memory from Emmanuel, kept just as it is.</p>
           <div class="actions">${button(memoryIndex === imageFiles.length - 1 ? "Read what is in my heart <span aria-hidden='true'>♥</span>" : "Next memory <span aria-hidden='true'>→</span>", "next-memory")}
           ${button("Read what is in my heart <span aria-hidden='true'>♥</span>", "letter", "button button--quiet")}</div>`;
-      case 9:
+      case 12:
         return `${backButton()}<p class="eyebrow">A letter, from my heart</p><h2>My beautiful <em>Christabel.</em></h2>
           <div id="letter-panel" class="letter-panel" aria-label="Love letter, revealed as it is read"></div>
           <div class="letter-tools">
@@ -222,7 +261,7 @@
           ${button("Narration: on", "toggle-narration", "button button--quiet", "aria-pressed='true'")}
           </div><p id="letter-status" class="letter-status" role="status" aria-live="polite"></p>
           <div class="actions">${button("Skip to the final scene", "final", "button button--text")}</div>`;
-      case 10:
+      case 13:
         return `${backButton()}<p class="eyebrow">One last thing</p><div class="sequence">
           ${finalLines.map((line, i) => `<p class="${i % 2 ? "sequence__soft" : ""}">${safeText(line)}</p>`).join("")}
           </div><div class="final-heart" aria-hidden="true">♥</div>
@@ -235,11 +274,16 @@
   }
 
   function bindScene(index) {
+    if (index === 4) {
+      scheduleSceneTimer(() => {
+        if (sceneIndex === 4) goTo(5, { sound: false });
+      }, 8000);
+    }
     const sequence = sceneRoot.querySelector(".sequence");
     if (sequence) {
       const lines = [...sequence.querySelectorAll("p")];
       const actions = sceneRoot.querySelector(".actions");
-      const extraText = [1, 2, 3].includes(index)
+      const extraText = [1, 2, 6].includes(index)
   ? [...sceneRoot.querySelectorAll(":scope > h2, :scope > .scene-copy")]
   : [];
 
@@ -247,7 +291,7 @@ extraText.forEach((element) => {
   element.style.opacity = "0";
   element.style.transition = "opacity .9s ease";
 });
-      const finalDetails = index === 10
+      const finalDetails = index === 13
         ? [...sceneRoot.querySelectorAll(".final-heart, .signature, .scene-copy")]
         : [];
       finalDetails.forEach((element) => {
@@ -289,10 +333,10 @@ extraText.forEach((element) => {
     sceneRoot.querySelectorAll("[data-action]").forEach((el) => {
       el.addEventListener("click", () => handleAction(el.dataset.action));
     });
-    if (index === 4) setupVoice();
-    if (index === 6) setupVideo();
-    if (index === 8) setupPhoto();
-    if (index === 9) startLetter();
+    if (index === 7) setupVoice();
+    if (index === 9) setupVideo();
+    if (index === 11) setupPhoto();
+    if (index === 12) startLetter();
   }
 
   function handleAction(action) {
@@ -302,27 +346,37 @@ extraText.forEach((element) => {
       case "curious": startMusic("anticipation"); playChime(698); goTo(2); break;
       case "ready": startMusic("anticipation"); playChime(494); goTo(2); break;
       case "open": playChime(784); goTo(3); break;
-      case "voice-intro": startAudio(); goTo(4); break;
+      case "answer-0":
+      case "answer-1":
+      case "answer-2":
+      case "answer-3":
+        selectedAnswer = Number(action.slice("answer-".length));
+        goTo(3, { sound: false });
+        break;
+      case "continue-to-congrats": goTo(4); break;
+      case "show-note": goTo(6); break;
+      case "voice-intro": startAudio(); goTo(7); break;
       case "play-voice": playVoice(); break;
       case "replay-voice": replayVoice(); break;
-      case "after-voice": fadeMusicBack(); goTo(5); break;
-      case "video": startMusic("memories"); goTo(6); break;
-      case "gallery-intro": goTo(7); break;
-      case "gallery": memoryIndex = 0; goTo(8); break;
+      case "after-voice": fadeMusicBack(); goTo(8); break;
+      case "video": startMusic("memories"); goTo(9); break;
+      case "gallery-intro": goTo(10); break;
+      case "gallery": memoryIndex = 0; goTo(11); break;
       case "next-memory":
         if (memoryIndex < imageFiles.length - 1) {
           memoryIndex++;
-          goTo(8, { sound: true });
-        } else goTo(9);
+          goTo(11, { sound: true });
+        } else goTo(12);
         break;
-      case "letter": goTo(9); break;
+      case "letter": goTo(12); break;
       case "pause-letter": toggleLetterPause(); break;
       case "replay-letter": startLetter(true); break;
       case "manual-letter": toggleManualReading(); break;
       case "toggle-narration": toggleNarration(); break;
-      case "final": goTo(10); break;
+      case "final": goTo(13); break;
       case "replay-experience":
         memoryIndex = 0;
+        selectedAnswer = null;
         fadeMusic(0);
         goTo(0);
         break;
@@ -453,6 +507,7 @@ extraText.forEach((element) => {
     if (!personalAudio || personalAudio.dataset.voiceSetup === "true") return;
     personalAudio.dataset.voiceSetup = "true";
     const status = document.querySelector("#voice-status");
+    const waveform = document.querySelector("#waveform");
     const play = sceneRoot.querySelector('[data-action="play-voice"]');
     const replay = sceneRoot.querySelector('[data-action="replay-voice"]');
     const progress = document.querySelector("#voice-progress");
@@ -479,22 +534,22 @@ extraText.forEach((element) => {
       voicePlaying = true;
       personalAudio.volume = muted ? 0 : masterVolume;
       fadeMusic(0);
-      document.querySelector("#waveform").classList.add("is-playing");
+      waveform.classList.add("is-playing");
       status.textContent = "Listening with you...";
       replay.disabled = false;
     });
     personalAudio.addEventListener("pause", () => {
       voicePlaying = false;
-      document.querySelector("#waveform").classList.remove("is-playing");
+      waveform.classList.remove("is-playing");
       fadeMusicBack();
     });
     personalAudio.addEventListener("ended", () => {
       voicePlaying = false;
-      document.querySelector("#waveform").classList.remove("is-playing");
+      waveform.classList.remove("is-playing");
       status.textContent = "That was from my heart to yours.";
       fadeMusicBack();
       scheduleSceneTimer(() => {
-        if (sceneIndex === 4) {
+        if (sceneIndex === 7) {
           fadeMusicBack();
           status.textContent = "That was from my heart to yours. Continue whenever you're ready.";
         }
@@ -675,6 +730,7 @@ extraText.forEach((element) => {
     const item = state.sentences[state.index];
     state.utterance = null;
     const panel = document.querySelector("#letter-panel");
+    const status = document.querySelector("#letter-status");
     const line = document.createElement("p");
     line.className = "letter-line is-active";
     line.textContent = "";
@@ -716,7 +772,7 @@ extraText.forEach((element) => {
       let revealedThrough = 0;
       let gotBoundary = false;
       utterance.onstart = () => {
-        document.querySelector("#letter-status").textContent = "Reading, gently...";
+        if (status?.isConnected) status.textContent = "Reading, gently...";
       };
       utterance.onboundary = (event) => {
         if (event.charIndex >= 0) {
@@ -730,7 +786,7 @@ extraText.forEach((element) => {
       utterance.onerror = (event) => {
         if (event.error === "canceled" || event.error === "interrupted") return;
         if (state.fallbackTimer) clearTimeout(state.fallbackTimer);
-        document.querySelector("#letter-status").textContent = "Narration isn't available right now; the letter will continue on screen.";
+        if (status?.isConnected) status.textContent = "Narration isn't available right now; the letter will continue on screen.";
         if (!gotBoundary) typeLine(item.text, reveal, finish);
         else finish();
       };
@@ -849,6 +905,7 @@ extraText.forEach((element) => {
   });
   document.querySelector("#restart-button").addEventListener("click", () => {
     memoryIndex = 0;
+    selectedAnswer = null;
     fadeMusic(0);
     goTo(0, { sound: false });
   });
